@@ -122,40 +122,49 @@ def find_latest(chat: str, start_hint: Optional[int] = None,
                 max_id: int = 3_000_000) -> Optional[int]:
     """Gap-tolerant search for the latest existing message id.
 
-    Mirrors the web app: anchor grid, upward sweep (100k), refinement
-    (10k, 1k, 100, 10), final scan at resolution 1, with a streak of
-    consecutive misses to jump deletion gaps.
+    Robust port of the web app's algorithm:
+    1. Anchor grid — probe a coarse grid across [1, max_id], take the
+       highest existing id as the anchor.
+    2. Upward sweep — 100k steps, climbing while probes exist (jumps gaps
+       up to ~100k).
+    3. Refinement — 10k, 1k, 100, 10 steps, climbing while probes exist
+       (each step jumps gaps up to its size).
+    4. Final scan — probe the ~10 ids just above the refined anchor; the
+       top of a chat is usually contiguous, so the highest existing id
+       found is the latest.
+    Returns None if no message exists in range.
     """
-    # 1. anchor grid: find any existing id near the top
-    grid = [max_id - i for i in range(0, max_id, max_id // 10)]
+    # 1. anchor grid
+    grid = [max_id - i for i in range(0, max_id, max(1, max_id // 10))]
     existing, _ = _probe_batch(chat, list(reversed(grid)))
     if not existing:
         return None
-    upper = max(existing)
+    lo = max(existing)
 
-    # 2. upward sweep in 100k steps to bracket above the anchor
+    # 2. upward sweep (100k)
     step = 100_000
-    hi = upper
-    while hi < max_id:
-        nxt = min(hi + step, max_id)
-        found, _ = _probe_batch(chat, [nxt])
-        if found:
-            hi = nxt
+    while lo + step <= max_id:
+        time.sleep(PROBE_DELAY)
+        if probe(chat, lo + step):
+            lo += step
         else:
             break
 
-    # 3. refinement passes
+    # 3. refinement (10k, 1k, 100, 10) — climb while probes exist
     for step in (10_000, 1_000, 100, 10):
-        found, _ = _probe_batch(chat, [hi + step])
-        if found:
-            hi += step
+        while lo + step <= max_id:
+            time.sleep(PROBE_DELAY)
+            if probe(chat, lo + step):
+                lo += step
+            else:
+                break
 
-    # 4. final scan downward at resolution 1
-    for mid in range(hi, hi - 200, -1):
+    # 4. final scan: probe the ids just above lo, return the highest found
+    for mid in range(lo + 10, lo, -1):
         time.sleep(PROBE_DELAY)
         if probe(chat, mid):
             return mid
-    return hi
+    return lo
 
 
 def main() -> int:

@@ -84,4 +84,16 @@ class WebPreviewSource implements ChatSource {
     }
     return null;
   }
+
+  @override
+  Future<List<Message>> getNewMessages(String username, int afterId,
+      {int limit = 10}) async {
+    // The preview's newest page holds the latest posts; filter to those
+    // newer than afterId.
+    final page = await getMessages(username);
+    return page.messages
+        .where((m) => m.id > afterId)
+        .take(limit)
+        .toList();
+  }
 }

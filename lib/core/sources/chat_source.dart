@@ -20,4 +20,10 @@ abstract class ChatSource {
 
   /// A single post by id (from a permalink like t.me/<channel>/<id>).
   Future<Message?> getMessage(String username, int id);
+
+  /// Posts newer than [afterId] — the "check for new messages" flow.
+  /// Returns newest-first, up to [limit]. Sources that cannot determine
+  /// newer posts return an empty list.
+  Future<List<Message>> getNewMessages(String username, int afterId,
+      {int limit = 10});
 }
