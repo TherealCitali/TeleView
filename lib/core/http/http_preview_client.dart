@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
-import '../http/fetch_client.dart';
+import 'fetch_client.dart';
 
 /// Real [PreviewHttpClient] backed by `package:http`.
 ///
@@ -25,10 +25,10 @@ class HttpPreviewClient implements PreviewHttpClient {
   @override
   Future<void> pace() async {
     final now = DateTime.now();
-    final elapsed = now.difference(_lastRequestAt);
-    final delay = config.requestDelaySeconds - elapsed.inSeconds;
-    if (delay > Duration.zero) {
-      await Future<void>.delayed(delay);
+    final elapsedMs = now.difference(_lastRequestAt).inMilliseconds;
+    final delayMs = (config.requestDelaySeconds * 1000).toInt() - elapsedMs;
+    if (delayMs > 0) {
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
     }
     _lastRequestAt = DateTime.now();
   }
@@ -40,17 +40,16 @@ class HttpPreviewClient implements PreviewHttpClient {
     while (true) {
       final req = http.Request('GET', uri)
         ..headers['User-Agent'] = config.userAgent
-        ..followRedirects = true
-        ..timeout = config.timeout;
+        ..followRedirects = true;
 
-      final resp = await _client.send(req).asStream.first;
+      final streamed = _client.send(req);
+      final resp = await streamed.first as http.StreamedResponse;
 
       // Retry on 429/5xx with backoff.
       if ((resp.statusCode == 429 || resp.statusCode >= 500) &&
           attempt < config.maxRetries) {
         attempt++;
-        await Future<void>.delayed(
-            Duration(seconds: attempt * 2));
+        await Future<void>.delayed(Duration(seconds: attempt * 2));
         await pace();
         continue;
       }

@@ -74,10 +74,13 @@ class WebPreviewSource implements ChatSource {
     int? before;
     for (var attempt = 0; attempt < 50; attempt++) {
       final page = await getMessages(username, before: before);
-      final found = page.messages.firstWhere(
-        (m) => m.id == id,
-        orElse: () => null,
-      );
+      Message? found;
+      for (final m in page.messages) {
+        if (m.id == id) {
+          found = m;
+          break;
+        }
+      }
       if (found != null) return found;
       if (!page.hasMore || page.nextBefore == null) break;
       before = page.nextBefore;

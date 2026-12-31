@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/download/download_manager.dart';
 import '../core/errors/preview_errors.dart';
 import '../core/http/http_preview_client.dart';
-import '../core/models/fetch_page.dart' as model;
+import '../core/models/channel.dart';
+import '../core/models/fetch_page.dart';
 import '../core/models/message.dart';
 import '../core/sources/chat_source.dart';
 import '../core/sources/web_preview_source.dart';
@@ -31,7 +32,7 @@ class _FeedPageState extends State<FeedPage> {
   late final DownloadManager _downloads;
   late final HttpPreviewClient _http;
 
-  model.Channel? _channel;
+  Channel? _channel;
   List<Message> _messages = [];
   int? _nextBefore;
   bool _hasMore = false;
