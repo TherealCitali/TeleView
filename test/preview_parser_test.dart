@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:html/html.dart';
+import 'package:tg_viewer/core/errors/preview_errors.dart';
 import 'package:tg_viewer/core/parser/preview_parser.dart';
 import 'package:test/test.dart';
 

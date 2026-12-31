@@ -24,7 +24,7 @@ String stripTags(String html) {
 String htmlToMarkdown(String html) {
   var s = html.replaceAll(
     RegExp(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', caseSensitive: false, multiLine: true),
-    (m) => '[${stripTags(m.group(2)!)}]($1)',
+    (m) => '[${stripTags(m.group(2)!)}]${m.group(1)!}',
   );
   s = s.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
   s = s.replaceAll(RegExp(r'</?(?:p|div|span|i|b|strong|em|u)[^>]*>', caseSensitive: false), '');
