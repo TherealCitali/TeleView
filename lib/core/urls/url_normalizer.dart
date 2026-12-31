@@ -28,7 +28,7 @@ class ParsedChannelInput {
 }
 
 final _channelPathRe = RegExp(
-  r'^(?:https?://)?(?:www\.)?t\.me/(?:s/)?(?<name>[A-Za-z0-9_]+)(?:/(?<msg>\d+))?/?(?:\?.*)?$',
+  r'^(?:https?://)?(?:www\.)?t\.me/(?:s/)?([A-Za-z0-9_]+)(?:/(\d+))?/?(?:\?.*)?$',
 );
 
 /// Normalize any accepted input form to a channel username.
@@ -53,11 +53,11 @@ ParsedChannelInput parseChannelInput(String raw) {
   if (m == null) {
     throw InvalidChannelInput(input);
   }
-  final name = m.group('name')!;
+  final name = m.group(1)!;
   if (!_isValidUsername(name)) {
     throw InvalidChannelInput(input);
   }
-  final msg = m.group('msg');
+  final msg = m.group(2);
   return ParsedChannelInput(
     username: name.toLowerCase(),
     messageId: msg != null ? int.tryParse(msg) : null,

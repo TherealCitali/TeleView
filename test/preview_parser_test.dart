@@ -68,7 +68,9 @@ void main() {
       final reactions =
           page.messages.expand((m) => m.reactions).toList();
       expect(reactions, isNotEmpty);
-      expect(reactions.every((r) => r.emoji != null || r.emojiId != null), isTrue);
+      // Matches Python validate_fixtures.py: at least one reaction has
+      // an emoji or emoji_id (paid Stars reactions carry neither).
+      expect(reactions.any((r) => r.emoji != null || r.emojiId != null), isTrue);
       expect(reactions.any((r) => r.count != null), isTrue);
     });
 
