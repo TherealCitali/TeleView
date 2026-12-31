@@ -117,10 +117,10 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-      floatingActionButton: const FloatingActionButton(
-        onPressed: null,
-        child: Icon(Icons.add),
-        tooltip: 'Add via input',
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddDialog,
+        child: const Icon(Icons.add),
+        tooltip: 'Add channel',
       ),
     );
   }
