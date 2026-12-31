@@ -36,7 +36,7 @@ class DownloadManager {
 
     final sink = dest.openWrite();
     try {
-      await sink.write(resp.bodyBytes);
+      sink.write(resp.bodyBytes);
     } finally {
       await sink.close();
     }
