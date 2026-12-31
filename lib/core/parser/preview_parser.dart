@@ -17,7 +17,7 @@ class PreviewParser {
   /// Parse a full `t.me/s/<username>` page (with optional ?before / ?q).
   static FetchPage parse(String html, String channel) {
     final doc = html_parser.parse(html);
-    final root = doc.body;
+    final root = doc;
 
     // ---- channel metadata ----
     final info = root.querySelector(PreviewSelectors.channelInfo);
@@ -56,7 +56,7 @@ class PreviewParser {
 
     // ---- messages ----
     final messages = <Message>[];
-    for (final w in findMessageWidgets(root)) {
+    for (final w in findMessageWidgets(doc.body)) {
       final post = w.attributes[PreviewSelectors.dataPostAttr] ?? '';
       if (!post.contains('/')) continue;
       final parts = post.split('/');
@@ -143,8 +143,9 @@ class PreviewParser {
   /// Message widgets: any element whose class contains
   /// 'tgme_widget_message' and which carries a data-post attribute
   /// (covers tgme_widget_message, tgme_widget_message_centered, ...).
-  static List<Element> findMessageWidgets(Element root) {
+  static List<Element> findMessageWidgets(Element? root) {
     final out = <Element>[];
+    if (root == null) return out;
     for (final el in root.querySelectorAll('[${PreviewSelectors.dataPostAttr}]')) {
       if (el.classes.any((c) => c.startsWith(PreviewSelectors.messageWidgetPrefix))) {
         out.add(el);

@@ -28,7 +28,7 @@ class ParsedChannelInput {
 }
 
 final _channelPathRe = RegExp(
-  r'^(?:https?://)?(?:www\.)?t\.me/(?:s/)?(?P<name>[A-Za-z0-9_]+)(?:/(?P<msg>\d+))?/?(?:\?.*)?$',
+  r'^(?:https?://)?(?:www\.)?t\.me/(?:s/)?(?<name>[A-Za-z0-9_]+)(?:/(?<msg>\d+))?/?(?:\?.*)?$',
 );
 
 /// Normalize any accepted input form to a channel username.
