@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
@@ -20,7 +21,7 @@ class HttpPreviewClient implements PreviewHttpClient {
   HttpPreviewClient({
     http.Client? client,
     this.config = const PreviewHttpClientConfig(),
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? http.Client(followRedirects: true);
 
   @override
   Future<void> pace() async {
@@ -38,12 +39,9 @@ class HttpPreviewClient implements PreviewHttpClient {
     final uri = Uri.parse(url);
     var attempt = 0;
     while (true) {
-      final req = http.Request('GET', uri)
-        ..headers['User-Agent'] = config.userAgent
-        ..followRedirects = true;
-
-      final streamed = _client.send(req);
-      final resp = await streamed.first as http.StreamedResponse;
+      final resp = await _client.get(uri, headers: {
+        'User-Agent': config.userAgent,
+      }).timeout(config.timeout);
 
       // Retry on 429/5xx with backoff.
       if ((resp.statusCode == 429 || resp.statusCode >= 500) &&
@@ -54,7 +52,7 @@ class HttpPreviewClient implements PreviewHttpClient {
         continue;
       }
 
-      final body = await resp.stream.bytesToString();
+      final body = utf8.decode(resp.body, allowMalformed: true);
       return PreviewHttpResponse(
         statusCode: resp.statusCode,
         finalUrl: resp.request?.url.toString() ?? url,

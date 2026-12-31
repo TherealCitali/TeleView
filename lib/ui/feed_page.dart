@@ -151,9 +151,7 @@ class _FeedPageState extends State<FeedPage> {
           ),
         ],
       ),
-      body: _buildBody(
-        onRetry: _loadInitial,
-      ),
+      body: _buildBody(_loadInitial),
       floatingActionButton: _hasMore
           ? FloatingActionButton(
               onPressed: _loadMore,

@@ -15,7 +15,7 @@ class DownloadManager {
   final http.Client _client;
 
   DownloadManager({http.Client? client})
-      : _client = client ?? http.Client();
+      : _client = client ?? http.Client(followRedirects: true);
 
   /// Download [url] and save it to the downloads directory.
   /// Returns the absolute file path. Throws on network or write failure.
@@ -26,20 +26,18 @@ class DownloadManager {
     final safeName = _sanitize(baseName) + ext;
     final dest = File(p.join(dir.path, safeName));
 
-    final req = http.Request('GET', Uri.parse(url))
-      ..headers['User-Agent'] =
+    final resp = await _client.get(Uri.parse(url), headers: const {
+      'User-Agent':
           'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
-          '(KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-
-    final streamed = await _client.send(req);
-    final resp = await streamed.stream.first as http.StreamedResponse;
+          '(KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+    });
     if (resp.statusCode != 200) {
       throw Exception('Download failed: HTTP ${resp.statusCode}');
     }
 
     final sink = dest.openWrite();
     try {
-      await resp.stream.pipe(sink);
+      await sink.write(resp.bodyBytes);
     } finally {
       await sink.close();
     }
@@ -47,10 +45,6 @@ class DownloadManager {
   }
 
   Future<Directory> _downloadsDir() async {
-    if (Platform.isAndroid) {
-      final ext = await getExternalAppDocumentsDirectory();
-      return Directory(p.join(ext.path, 'TeleView'));
-    }
     final doc = await getApplicationDocumentsDirectory();
     return Directory(p.join(doc.path, 'TeleView'));
   }
