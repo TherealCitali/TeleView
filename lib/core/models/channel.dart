@@ -9,6 +9,7 @@ class Channel {
   final String? avatarUrl;
   final bool verified;
   final bool previewAvailable;
+  final bool isGroup; // true for groups, false for broadcast channels
   final DateTime? lastFetchedAt;
 
   const Channel({
@@ -19,6 +20,7 @@ class Channel {
     this.avatarUrl,
     this.verified = false,
     this.previewAvailable = false,
+    this.isGroup = false,
     this.lastFetchedAt,
   });
 
@@ -30,6 +32,7 @@ class Channel {
         avatarUrl: j['avatarUrl'] as String?,
         verified: j['verified'] as bool? ?? false,
         previewAvailable: j['previewAvailable'] as bool? ?? false,
+        isGroup: j['isGroup'] as bool? ?? false,
         lastFetchedAt: j['lastFetchedAt'] != null
             ? DateTime.tryParse(j['lastFetchedAt'] as String)
             : null,
@@ -43,6 +46,7 @@ class Channel {
         'avatarUrl': avatarUrl,
         'verified': verified,
         'previewAvailable': previewAvailable,
+        'isGroup': isGroup,
         'lastFetchedAt': lastFetchedAt?.toIso8601String(),
       };
 }

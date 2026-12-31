@@ -6,8 +6,10 @@ import '../core/http/http_preview_client.dart';
 import '../core/models/channel.dart';
 import '../core/models/fetch_page.dart';
 import '../core/models/message.dart';
+import '../core/sources/app_settings.dart';
 import '../core/sources/chat_source.dart';
 import '../core/sources/web_preview_source.dart';
+import '../core/utils/dynamic_color.dart';
 
 /// A single channel's feed: newest-first messages with pagination,
 /// media preview, and download. Backed by [WebPreviewSource] (account-free).
@@ -20,11 +22,19 @@ class FeedPage extends StatefulWidget {
   State<FeedPage> createState() => _FeedPageState();
 }
 
-/// Bridge to ChannelStore (imported lazily to avoid a tight coupling in the
-/// widget tree). The store updates the latest id so "check for new" works.
+/// Bridge to ChannelStore + AppSettings (imported lazily to avoid a tight
+/// coupling in the widget tree). Exposes latest-id, unread counts,
+/// per-channel dynamic colors, and the channel type (group vs channel).
 abstract class ChannelStoreBridge {
   int? getLatestId(String username);
   void setLatestId(String username, int latestId);
+  int getUnreadCount(String username);
+  void setUnreadCount(String username, int count);
+  void clearUnread(String username);
+  String? getChannelColor(String username);
+  void setChannelColor(String username, String hex);
+  bool? getChannelIsGroup(String username);
+  void setChannelIsGroup(String username, bool isGroup);
 }
 
 class _FeedPageState extends State<FeedPage> {
@@ -64,6 +74,7 @@ class _FeedPageState extends State<FeedPage> {
       _messages = page.messages;
       _nextBefore = page.nextBefore;
       _hasMore = page.hasMore;
+      _applyChannelState(page.channel);
       if (widget.store != null && page.messages.isNotEmpty) {
         final latest = page.messages.first.id;
         widget.store!.setLatestId(widget.username, latest);
@@ -74,6 +85,23 @@ class _FeedPageState extends State<FeedPage> {
     } finally {
       setState(() => _initialLoading = false);
     }
+  }
+
+  /// Store the channel's dynamic color seed, remember whether it's a
+  /// group, and clear its unread badge (the user is now viewing the feed).
+  void _applyChannelState(Channel channel) {
+    final bridge = widget.store;
+    if (bridge == null) return;
+    // Dynamic color: prefer a stored color, otherwise derive one
+    // deterministically from the channel username.
+    final existing = bridge.getChannelColor(widget.username);
+    if (existing == null) {
+      final hex = DynamicColor.fromSeed(widget.username);
+      bridge.setChannelColor(widget.username, hex);
+    }
+    // Remember the channel type so the home tile can show the right icon.
+    bridge.setChannelIsGroup(widget.username, channel.isGroup);
+    bridge.clearUnread(widget.username);
   }
 
   Future<void> _loadMore() async {
@@ -105,6 +133,7 @@ class _FeedPageState extends State<FeedPage> {
       _messages = page.messages;
       _nextBefore = page.nextBefore;
       _hasMore = page.hasMore;
+      _applyChannelState(page.channel);
       if (widget.store != null && page.messages.isNotEmpty) {
         widget.store!.setLatestId(widget.username, page.messages.first.id);
       }
@@ -141,23 +170,38 @@ class _FeedPageState extends State<FeedPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_channel?.title ?? widget.username),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loading ? null : _refresh,
-          ),
-        ],
+    // Apply the channel's dynamic color seed to the feed's theme so the
+    // Material 3 palette is derived from the channel's identity color.
+    final colorHex = widget.store?.getChannelColor(widget.username);
+    final seedColor = colorHex != null
+        ? Color(DynamicColor.hexToColor(colorHex))
+        : const Color(0xFF0B57D0);
+
+    return Theme(
+      data: Theme.of(context).copyWith(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: Theme.of(context).brightness,
+        ),
       ),
-      body: _buildBody(_loadInitial),
-      floatingActionButton: _hasMore
-          ? FloatingActionButton(
-              onPressed: _loadMore,
-              child: const Icon(Icons.download),
-            )
-          : null,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_channel?.title ?? widget.username),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: _loading ? null : _refresh,
+            ),
+          ],
+        ),
+        body: _buildBody(_loadInitial),
+        floatingActionButton: _hasMore
+            ? FloatingActionButton(
+                onPressed: _loadMore,
+                child: const Icon(Icons.download),
+              )
+            : null,
+      ),
     );
   }
 

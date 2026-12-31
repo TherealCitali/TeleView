@@ -26,6 +26,7 @@ class PreviewParser {
     String? subscribers;
     String? avatarUrl;
     var verified = false;
+    var isGroup = false;
     if (info != null) {
       final t = info.querySelector(PreviewSelectors.channelTitle);
       title = t != null ? stripTags(t.text) : null;
@@ -38,9 +39,13 @@ class PreviewParser {
           final value = c.querySelector(PreviewSelectors.channelCounterValue);
           final type = c.querySelector(PreviewSelectors.channelCounterType);
           if (value == null || type == null) continue;
-          if (type.text.toLowerCase().contains('subscriber')) {
+          final typeText = stripTags(type.text).toLowerCase();
+          if (typeText.contains('subscriber')) {
             subscribers = '${stripTags(value.text)} ${stripTags(type.text)}';
-            break;
+          } else if (typeText.contains('member')) {
+            // Groups report "members" instead of "subscribers"
+            subscribers = '${stripTags(value.text)} ${stripTags(type.text)}';
+            isGroup = true;
           }
         }
       }
@@ -131,6 +136,7 @@ class PreviewParser {
       avatarUrl: avatarUrl,
       verified: verified,
       previewAvailable: messages.isNotEmpty || info != null,
+      isGroup: isGroup,
     );
     return FetchPage(
       channel: ch,
