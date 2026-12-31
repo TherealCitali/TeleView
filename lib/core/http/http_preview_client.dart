@@ -21,13 +21,7 @@ class HttpPreviewClient implements PreviewHttpClient {
   HttpPreviewClient({
     http.Client? client,
     this.config = const PreviewHttpClientConfig(),
-  }) : _client = _makeClient(client);
-
-  static http.Client _makeClient(http.Client? client) {
-    final c = client ?? http.Client();
-    c.followRedirects = true;
-    return c;
-  }
+  }) : _client = client ?? http.Client();
 
   @override
   Future<void> pace() async {

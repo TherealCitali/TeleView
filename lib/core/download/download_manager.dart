@@ -14,13 +14,7 @@ import 'package:path_provider/path_provider.dart';
 class DownloadManager {
   final http.Client _client;
 
-  DownloadManager({http.Client? client}) : _client = _makeClient(client);
-
-  static http.Client _makeClient(http.Client? client) {
-    final c = client ?? http.Client();
-    c.followRedirects = true;
-    return c;
-  }
+  DownloadManager({http.Client? client}) : _client = client ?? http.Client();
 
   /// Download [url] and save it to the downloads directory.
   /// Returns the absolute file path. Throws on network or write failure.
