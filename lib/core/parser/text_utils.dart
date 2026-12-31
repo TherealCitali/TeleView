@@ -22,7 +22,7 @@ String stripTags(String html) {
 /// Best-effort HTML -> markdown: preserves links, keeps newlines.
 /// Mirrors tools/tg_preview.py html_to_markdown.
 String htmlToMarkdown(String html) {
-  var s = html.replaceAll(
+  var s = html.replaceAllMapped(
     RegExp(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', caseSensitive: false, multiLine: true),
     (m) => '[${stripTags(m.group(2)!)}]${m.group(1)!}',
   );
@@ -64,4 +64,7 @@ String? extractBackgroundUrl(String? style) {
 
 /// Unescapes HTML entities already handled by stripTags; kept for symmetry
 /// with entity handling in the reference implementation.
-String decodeEntities(String s) => html.decodeHtml(s);
+String decodeEntities(String s) {
+  final es = HtmlEscape();
+  return es.convert(s);
+}

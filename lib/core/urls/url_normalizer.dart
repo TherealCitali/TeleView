@@ -14,7 +14,9 @@
 /// [InvalidChannelInput] so the UI can explain it.
 class InvalidChannelInput implements Exception {
   final String input;
-  InvalidChannelInput(this.input, [String message = 'Not a valid public channel input']);
+  final String message;
+  InvalidChannelInput(this.input,
+      [this.message = 'Not a valid public channel input']);
   @override
   String toString() => 'InvalidChannelInput: $input ($message)';
 }

@@ -156,9 +156,9 @@ void main() {
       final cache = MemoryWidgetCache();
       await cache.setLatestId('mockchat', latest);
       final src = WidgetSource(http: FakeHttpClient(existing: ids), cache: cache);
-      final new = await src.getNewMessages('mockchat', latest, limit: 5);
-      expect(new.length, 2);
-      expect(new.map((m) => m.id).toSet(), containsAll([latest + 1, latest + 2]));
+      final fresh = await src.getNewMessages('mockchat', latest, limit: 5);
+      expect(fresh.length, 2);
+      expect(fresh.map((m) => m.id).toSet(), containsAll([latest + 1, latest + 2]));
     });
   });
 

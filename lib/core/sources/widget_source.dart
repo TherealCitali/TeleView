@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../errors/preview_errors.dart';
 import '../http/fetch_client.dart';
 import '../models/channel.dart';
@@ -65,9 +67,9 @@ class WidgetSource implements ChatSource {
 
   /// Gap-tolerant search for the latest existing message id.
   /// Mirrors tools/widget_probe.py find_latest (validated offline).
-  Future<int?> findLatestId(String chat, {int maxId = 3_000_000}) async {
+  Future<int?> findLatestId(String chat, {int maxId = 3000000}) async {
     // 1. anchor grid (ascending coarse probes across [1, maxId])
-    final step = (maxId ~/ 10).max(1);
+    final step = math.max(1, maxId ~/ 10);
     int? lo;
     for (var v = step; v <= maxId; v += step) {
       if (await probe(chat, v)) {
@@ -77,7 +79,7 @@ class WidgetSource implements ChatSource {
     if (lo == null) return null;
 
     // 2. upward sweep (100k) — climb while probes exist
-    var s = 100_000;
+    var s = 100000;
     while (lo! + s <= maxId) {
       if (await probe(chat, lo + s)) {
         lo += s;
@@ -87,7 +89,7 @@ class WidgetSource implements ChatSource {
     }
 
     // 3. refinement (10k, 1k, 100, 10) — climb while probes exist
-    for (final r in <int>[10_000, 1_000, 100, 10]) {
+    for (final r in <int>[10000, 1000, 100, 10]) {
       while (lo! + r <= maxId) {
         if (await probe(chat, lo + r)) {
           lo += r;

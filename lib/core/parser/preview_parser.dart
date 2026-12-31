@@ -1,5 +1,5 @@
 import 'package:html/dom.dart';
-import 'package:html/parser.dart';
+import 'package:html/parser.dart' as html_parser;
 
 import '../errors/preview_errors.dart';
 import '../models/channel.dart';
@@ -16,7 +16,7 @@ class PreviewParser {
 
   /// Parse a full `t.me/s/<username>` page (with optional ?before / ?q).
   static FetchPage parse(String html, String channel) {
-    final doc = parse(html);
+    final doc = html_parser.parse(html);
     final root = doc.body;
 
     // ---- channel metadata ----
