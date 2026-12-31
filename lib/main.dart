@@ -1,67 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
-import 'core/sources/widget_cache.dart';
-import 'core/sources/widget_source.dart';
+import 'core/sources/channel_store.dart';
+import 'ui/home_page.dart';
 
-/// TeleView — account-free public Telegram channel/group viewer.
+/// TeleView — account-free public Telegram channel viewer.
 ///
-/// Entry point. The full feed UI (M2) will wire [WidgetSource] into a
-/// channel page; this launcher currently verifies the core stack loads.
-void main() {
-  runApp(const TeleViewApp());
+/// Entry point: loads the persistent channel store and shows the home
+/// screen. Tapping a channel opens its feed, backed by the account-free
+/// WebPreviewSource (t.me/s/<username>).
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final docDir = await getApplicationDocumentsDirectory();
+  final store = ChannelStore(docDir.path);
+
+  runApp(TeleViewApp(store: store));
 }
 
 class TeleViewApp extends StatelessWidget {
-  const TeleViewApp({super.key});
+  final ChannelStore store;
+  const TeleViewApp({super.key, required this.store});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TeleView',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF0B57D0),
         useMaterial3: true,
+        appBarTheme: const AppBarTheme(centerTitle: true),
       ),
-      home: const SplashPage(),
-    );
-  }
-}
-
-class SplashPage extends StatelessWidget {
-  const SplashPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.send, size: 72, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            const Text(
-              'TeleView',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Account-free Telegram viewer',
-              style: TextStyle(fontSize: 14, color: Colors.black54),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                // M2: open the channel feed page backed by WidgetSource.
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Feed UI coming in M2')),
-                );
-              },
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text('Open feed'),
-            ),
-          ],
-        ),
-      ),
+      home: HomePage(store: store),
     );
   }
 }
