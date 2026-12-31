@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
@@ -52,7 +51,7 @@ class HttpPreviewClient implements PreviewHttpClient {
         continue;
       }
 
-      final body = utf8.decode(resp.body, allowMalformed: true);
+      final body = resp.body;
       return PreviewHttpResponse(
         statusCode: resp.statusCode,
         finalUrl: resp.request?.url.toString() ?? url,
