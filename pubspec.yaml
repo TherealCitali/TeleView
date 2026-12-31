@@ -1,0 +1,28 @@
+name: tg_viewer
+description: >-
+  Account-free public Telegram channel viewer. Reads public channel feeds
+  from Telegram's logged-out web preview (t.me/s/<username>) with zero
+  credentials, and supports an optional opt-in MTProto source.
+version: 0.1.0
+publish_to: none
+license: MIT
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  html: ^0.15.4
+  sqflite: ^2.3.0
+  sqflite_common_ffi: ^2.3.1
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  test: ^1.25.0
+
+flutter:
+  uses-material-design: true
