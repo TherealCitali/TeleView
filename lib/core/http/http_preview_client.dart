@@ -40,6 +40,11 @@ class HttpPreviewClient implements PreviewHttpClient {
     while (true) {
       final resp = await _client.get(uri, headers: {
         'User-Agent': config.userAgent,
+        // Force uncompressed responses. On Android, HttpURLConnection
+        // auto-decompresses gzip when Accept-Encoding: gzip is sent;
+        // the http package then tries to decompress again, corrupting
+        // the body. 'identity' avoids this double-decompression bug.
+        'Accept-Encoding': 'identity',
       }).timeout(config.timeout);
 
       // Retry on 429/5xx with backoff.
